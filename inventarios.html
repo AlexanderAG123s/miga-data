@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MigaData - Inventarios</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/styles.css?v=4">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon"><i class="fa-solid fa-bread-slice"></i></div>
+                <div class="sidebar-logo-text">
+                    <h2>MigaData</h2>
+                    <p>Admin</p>
+                </div>
+                <div class="sidebar-toggle" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul class="sidebar-menu">
+                    <li class="sidebar-menu-item">
+                        <a href="index.html" class="sidebar-menu-link" data-tooltip="Punto de Venta">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-cash-register"></i></span>
+                            <span class="sidebar-menu-text">Punto de Venta</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item">
+                        <a href="produccion.html" class="sidebar-menu-link" data-tooltip="Producción">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-boxes-stacked"></i></span>
+                            <span class="sidebar-menu-text">Producción</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item">
+                        <a href="compras.html" class="sidebar-menu-link" data-tooltip="Compras">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-cart-shopping"></i></span>
+                            <span class="sidebar-menu-text">Compras</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item">
+                        <a href="merma.html" class="sidebar-menu-link" data-tooltip="Merma">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-trash-can"></i></span>
+                            <span class="sidebar-menu-text">Merma</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item">
+                        <a href="inventarios.html" class="sidebar-menu-link active" data-tooltip="Inventarios">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-clipboard-list"></i></span>
+                            <span class="sidebar-menu-text">Inventarios</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item">
+                        <a href="reportes.html" class="sidebar-menu-link" data-tooltip="Reportes">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-chart-pie"></i></span>
+                            <span class="sidebar-menu-text">Reportes</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div style="margin-top: auto; padding: var(--spacing-sm) 0;">
+                <div id="connectionStatus" class="status-indicator"></div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="dashboard-header">
+                <div class="header-title">
+                    <h1>Inventarios</h1>
+                    <p class="header-subtitle">Gestión de existencias de productos e insumos</p>
+                </div>
+            </header>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-card-title">Valor Total</div>
+                            <div class="stat-card-value" id="valorTotalInventario">$0.00</div>
+                        </div>
+                        <div class="stat-card-icon green"><i class="fa-solid fa-sack-dollar"></i></div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-card-title">Bajos en Stock</div>
+                            <div class="stat-card-value" id="productosBajoStock">0</div>
+                        </div>
+                        <div class="stat-card-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="inventarios.switchTab('productos')">Productos</button>
+                        <button class="tab-btn" onclick="inventarios.switchTab('insumos')">Insumos</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Tabla Productos -->
+                    <div id="tab-productos" class="tab-content active">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Stock Actual</th>
+                                        <th>Costo Unit.</th>
+                                        <th>Valor Total</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventoryProductsBody">
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted">Cargando...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tabla Insumos -->
+                    <div id="tab-insumos" class="tab-content" style="display: none;">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Insumo</th>
+                                        <th>Categoría</th>
+                                        <th>Stock Actual</th>
+                                        <th>Costo Unit.</th>
+                                        <th>Valor Total</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventoryInsumosBody">
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">Cargando...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/sync.js"></script>
+    <script src="js/inventarios.js"></script>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+
+            const arrow = sidebar.querySelector('.sidebar-toggle i');
+            if (sidebar.classList.contains('collapsed')) {
+                arrow.classList.remove('fa-chevron-left');
+                arrow.classList.add('fa-chevron-right');
+            } else {
+                arrow.classList.remove('fa-chevron-right');
+                arrow.classList.add('fa-chevron-left');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await db.init();
+            await inventarios.init();
+        });
+    </script>
+</body>
+
+</html>

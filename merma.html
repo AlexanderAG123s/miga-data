@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MigaData - Merma</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/styles.css?v=11">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon"><i class="fa-solid fa-bread-slice"></i></div>
+                <div class="sidebar-logo-text">
+                    <h2>MigaData</h2>
+                    <p>Admin</p>
+                </div>
+                <div class="sidebar-toggle" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul class="sidebar-menu">
+                    <li class="sidebar-menu-item">
+                        <a href="index.html" class="sidebar-menu-link" data-tooltip="Punto de Venta">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-cash-register"></i></span>
+                            <span class="sidebar-menu-text">Punto de Venta</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item">
+                        <a href="produccion.html" class="sidebar-menu-link" data-tooltip="Producción">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-boxes-stacked"></i></span>
+                            <span class="sidebar-menu-text">Producción</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item">
+                        <a href="compras.html" class="sidebar-menu-link" data-tooltip="Compras">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-cart-shopping"></i></span>
+                            <span class="sidebar-menu-text">Compras</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item">
+                        <a href="merma.html" class="sidebar-menu-link active" data-tooltip="Merma">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-trash-can"></i></span>
+                            <span class="sidebar-menu-text">Merma</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item">
+                        <a href="inventarios.html" class="sidebar-menu-link" data-tooltip="Inventarios">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-clipboard-list"></i></span>
+                            <span class="sidebar-menu-text">Inventarios</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item">
+                        <a href="reportes.html" class="sidebar-menu-link" data-tooltip="Reportes">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-chart-pie"></i></span>
+                            <span class="sidebar-menu-text">Reportes</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div style="margin-top: auto; padding: var(--spacing-sm) 0;">
+                <div id="connectionStatus" class="status-indicator"></div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="dashboard-header">
+                <div class="header-title">
+                    <h1>Registro de Merma</h1>
+                    <p class="header-subtitle">Control de pérdidas y desperdicios</p>
+                </div>
+            </header>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-card-title">Merma del Mes</div>
+                            <div class="stat-card-value" id="totalMermaMes">0</div>
+                        </div>
+                        <div class="stat-card-icon red"><i class="fa-solid fa-trash-can"></i></div>
+                    </div>
+                    <div class="stat-card-change">
+                        <span>unidades</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-card-title">Costo Total</div>
+                            <div class="stat-card-value" id="costoMermaMes">$0.00</div>
+                        </div>
+                        <div class="stat-card-icon orange"><i class="fa-solid fa-money-bill-wave"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Registrar Merma</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="mermaForm">
+                            <div class="form-group">
+                                <label class="form-label">Producto</label>
+                                <select id="productoSelect" class="form-control" required>
+                                    <option value="">Seleccionar producto...</option>
+                                </select>
+                                <div id="productoInfo" class="text-secondary mt-1" style="font-size: 0.85rem;"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Cantidad</label>
+                                <div style="display: flex; gap: var(--spacing-md); align-items: center;">
+                                    <button type="button" class="btn-qty-lg"
+                                        onclick="mermaManager.adjustQuantity(-1)">-1</button>
+                                    <input type="number" id="cantidad"
+                                        class="form-control text-center text-xl font-bold" value="0" required>
+                                    <button type="button" class="btn-qty-lg"
+                                        onclick="mermaManager.adjustQuantity(1)">+1</button>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 mb-3">
+                                <div class="text-secondary">Costo Estimado: <strong id="costoEstimado">$0.00</strong>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Motivo</label>
+                                <select id="motivo" class="form-control" required>
+                                    <option value="caducidad">Caducidad</option>
+                                    <option value="daño">Daño físico</option>
+                                    <option value="error_produccion">Error de producción</option>
+                                    <option value="otro">Otro</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-danger btn-lg mt-3" style="width: 100%;">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Registrar Merma
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Mayores Pérdidas (Mes)</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Cant.</th>
+                                        <th>Costo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="topMermaBody">
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted">Cargando...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/sync.js"></script>
+    <script src="js/merma.js"></script>
+
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const isMobile = window.innerWidth <= 768;
+
+            if (isMobile) {
+                sidebar.classList.toggle('mobile-active');
+                overlay.classList.toggle('active'); // Toggle Overlay
+            } else {
+                sidebar.classList.toggle('collapsed');
+            }
+
+            // Update Arrow Icon
+            const arrow = sidebar.querySelector('.sidebar-toggle i');
+            const isCollapsed = sidebar.classList.contains('collapsed');
+            const isActiveMobile = sidebar.classList.contains('mobile-active');
+
+            if (isMobile) {
+                if (isActiveMobile) {
+                    arrow.classList.remove('fa-chevron-right');
+                    arrow.classList.add('fa-chevron-left');
+                } else {
+                    arrow.classList.remove('fa-chevron-left');
+                    arrow.classList.add('fa-chevron-right');
+                }
+            } else {
+                if (isCollapsed) {
+                    arrow.classList.remove('fa-chevron-left');
+                    arrow.classList.add('fa-chevron-right');
+                } else {
+                    arrow.classList.remove('fa-chevron-right');
+                    arrow.classList.add('fa-chevron-left');
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await db.init();
+            await mermaManager.init();
+        });
+    </script>
+</body>
+
+</html>

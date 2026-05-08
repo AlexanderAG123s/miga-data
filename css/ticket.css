@@ -1,0 +1,84 @@
+/* Estilos para impresión de tickets (Térmica 58mm/80mm) */
+@media print {
+    @page {
+        margin: 0;
+        size: auto;
+    }
+
+    body * {
+        visibility: hidden;
+    }
+
+    #ticket-print-area, #ticket-print-area * {
+        visibility: visible;
+    }
+
+    #ticket-print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%; /* Ajustar según iframe o ventana */
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 12px;
+        color: black;
+        background: white;
+    }
+
+    .ticket-container {
+        width: 100%;
+        max-width: 80mm; /* Max width for 80mm printer */
+        margin: 0 auto;
+        padding: 5px;
+    }
+
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .text-left { text-align: left; }
+    .bold { font-weight: bold; }
+    
+    .ticket-header {
+        margin-bottom: 10px;
+        border-bottom: 1px dashed black;
+        padding-bottom: 5px;
+    }
+
+    .ticket-body {
+        margin-bottom: 10px;
+    }
+
+    .ticket-footer {
+        border-top: 1px dashed black;
+        padding-top: 5px;
+        margin-top: 10px;
+    }
+
+    .ticket-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 2px;
+    }
+
+    .ticket-item {
+        margin-bottom: 4px;
+    }
+    
+    .ticket-item-name {
+        display: block;
+        font-weight: bold;
+    }
+
+    .ticket-item-data {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+    }
+
+    .offline-badge {
+        display: block;
+        text-align: center;
+        margin-top: 5px;
+        font-weight: bold;
+        border: 1px solid black;
+        padding: 2px;
+    }
+}

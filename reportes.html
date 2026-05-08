@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MigaData - Reportes</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon"><i class="fa-solid fa-bread-slice"></i></div>
+                <div class="sidebar-logo-text">
+                    <h2>MigaData</h2>
+                    <p>Admin</p>
+                </div>
+                <div class="sidebar-toggle" onclick="toggleSidebar()">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul class="sidebar-menu">
+                    <li class="sidebar-menu-item">
+                        <a href="index.html" class="sidebar-menu-link" data-tooltip="Punto de Venta">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-cash-register"></i></span>
+                            <span class="sidebar-menu-text">Punto de Venta</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item">
+                        <a href="produccion.html" class="sidebar-menu-link" data-tooltip="Producción">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-boxes-stacked"></i></span>
+                            <span class="sidebar-menu-text">Producción</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item">
+                        <a href="compras.html" class="sidebar-menu-link" data-tooltip="Compras">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-cart-shopping"></i></span>
+                            <span class="sidebar-menu-text">Compras</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item">
+                        <a href="merma.html" class="sidebar-menu-link" data-tooltip="Merma">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-trash-can"></i></span>
+                            <span class="sidebar-menu-text">Merma</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item">
+                        <a href="inventarios.html" class="sidebar-menu-link" data-tooltip="Inventarios">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-clipboard-list"></i></span>
+                            <span class="sidebar-menu-text">Inventarios</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-menu-item">
+                        <a href="reportes.html" class="sidebar-menu-link active" data-tooltip="Reportes">
+                            <span class="sidebar-menu-icon"><i class="fa-solid fa-chart-pie"></i></span>
+                            <span class="sidebar-menu-text">Reportes</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div style="margin-top: auto; padding: var(--spacing-sm) 0;">
+                <div id="connectionStatus" class="status-indicator"></div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="dashboard-header">
+                <div class="header-title">
+                    <h1>Reportes y Análisis</h1>
+                    <p class="header-subtitle">Analiza el rendimiento de tu negocio</p>
+                </div>
+            </header>
+
+            <!-- Filtros -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="grid grid-4">
+                        <div class="form-group" style="margin: 0;">
+                            <label class="form-label">Fecha Inicio</label>
+                            <input type="date" id="fechaInicio" class="form-control">
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label class="form-label">Fecha Fin</label>
+                            <input type="date" id="fechaFin" class="form-control">
+                        </div>
+                        <div style="display: flex; align-items: flex-end; gap: var(--spacing-sm);">
+                            <button class="btn btn-outline" onclick="reportes.setHoy()">Hoy</button>
+                            <button class="btn btn-outline" onclick="reportes.setEstaSemana()">Semana</button>
+                            <button class="btn btn-outline" onclick="reportes.setEsteMes()">Mes</button>
+                        </div>
+                        <div style="display: flex; align-items: flex-end;">
+                            <button class="btn btn-primary btn-lg" onclick="reportes.generarReportes()"
+                                style="width: 100%;">
+                                <i class="fa-solid fa-chart-line"></i> Generar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-card-title">Ventas Totales</div>
+                            <div class="stat-card-value" id="ventasTotales">$0.00</div>
+                        </div>
+                        <div class="stat-card-icon green"><i class="fa-solid fa-sack-dollar"></i></div>
+                    </div>
+                    <div class="stat-card-change"><span id="numVentas">0 ventas</span></div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-card-title">Producción</div>
+                            <div class="stat-card-value" id="totalProducido">0</div>
+                        </div>
+                        <div class="stat-card-icon blue"><i class="fa-solid fa-boxes-stacked"></i></div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-card-title">Merma</div>
+                            <div class="stat-card-value" id="totalMerma">0</div>
+                        </div>
+                        <div class="stat-card-icon red"><i class="fa-solid fa-trash-can"></i></div>
+                    </div>
+                    <div class="stat-card-change"><span id="costoMerma">$0.00</span></div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div>
+                            <div class="stat-card-title">Utilidad Neta</div>
+                            <div class="stat-card-value" id="utilidadNeta">$0.00</div>
+                        </div>
+                        <div class="stat-card-icon purple"><i class="fa-solid fa-chart-pie"></i></div>
+                    </div>
+                    <div class="stat-card-change"><span id="margenUtilidad">0%</span></div>
+                </div>
+            </div>
+
+            <!-- Ventas por Forma de Pago -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h3 class="card-title">Ventas por Forma de Pago</h3>
+                </div>
+                <div class="card-body">
+                    <div class="grid grid-3">
+                        <div
+                            style="text-align: center; padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: 12px;">
+                            <div style="font-size: 2.5rem; margin-bottom: var(--spacing-md); color: #16a34a;"><i
+                                    class="fa-solid fa-money-bill"></i></div>
+                            <div class="text-secondary" style="font-size: 0.875rem;">Efectivo</div>
+                            <div style="font-size: 1.5rem; font-weight: 700;" id="ventasEfectivo">$0.00</div>
+                        </div>
+                        <div
+                            style="text-align: center; padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: 12px;">
+                            <div style="font-size: 2.5rem; margin-bottom: var(--spacing-md); color: #2563eb;"><i
+                                    class="fa-solid fa-credit-card"></i></div>
+                            <div class="text-secondary" style="font-size: 0.875rem;">Tarjeta</div>
+                            <div style="font-size: 1.5rem; font-weight: 700;" id="ventasTarjeta">$0.00</div>
+                        </div>
+                        <div
+                            style="text-align: center; padding: var(--spacing-lg); background: var(--bg-secondary); border-radius: 12px;">
+                            <div style="font-size: 2.5rem; margin-bottom: var(--spacing-md); color: #8b5cf6;"><i
+                                    class="fa-solid fa-mobile-screen-button"></i></div>
+                            <div class="text-secondary" style="font-size: 0.875rem;">Transferencia</div>
+                            <div style="font-size: 1.5rem; font-weight: 700;" id="ventasTransferencia">$0.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Productos -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h3 class="card-title">Top 10 Productos</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Producto</th>
+                                    <th>Cant.</th>
+                                    <th>Ingresos</th>
+                                    <th>Utilidad</th>
+                                    <th>Margen %</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topProductosBody">
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">Genere reporte</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/sync.js"></script>
+    <script src="js/costeo.js"></script>
+    <script src="js/reportes.js"></script>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+
+            const arrow = sidebar.querySelector('.sidebar-toggle i');
+            if (sidebar.classList.contains('collapsed')) {
+                arrow.classList.remove('fa-chevron-left');
+                arrow.classList.add('fa-chevron-right');
+            } else {
+                arrow.classList.remove('fa-chevron-right');
+                arrow.classList.add('fa-chevron-left');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await db.init();
+            await costeoManager.init();
+            await reportes.init();
+        });
+    </script>
+</body>
+
+</html>
